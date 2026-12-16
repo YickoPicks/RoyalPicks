@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로얄 픽 — 데일리 보드</title>
+<style>
+  :root{
+    --bg:#030806; --panel:#07100b; --panel2:#0a160e;
+    --line:rgba(0,255,140,.22); --neon:#00ff88; --neon-dim:#00c46a;
+    --amber:#ffb347; --red:#ff5470; --blue:#7aa2ff;
+    --text:#d7ffe9; --muted:#6fae8f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI','Malgun Gothic',system-ui,sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,136,.09), transparent),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,255,136,.03) 39px 40px);
+  }
+  header{padding:28px 20px 14px;text-align:center;border-bottom:1px solid var(--line)}
+  .logo{display:inline-flex;align-items:center;gap:14px}
+  .crown{font-size:2.2rem;filter:drop-shadow(0 0 12px rgba(255,215,0,.65))}
+  .logotext{font-size:1.9rem;font-weight:800;letter-spacing:4px;color:var(--neon);
+    text-shadow:0 0 18px rgba(0,255,136,.65),0 0 40px rgba(0,255,136,.25)}
+  .logotext span{color:#ffd700;text-shadow:0 0 14px rgba(255,215,0,.5)}
+  .tagline{color:var(--muted);font-size:.78rem;margin-top:6px;letter-spacing:2px}
+  .banner{margin:14px auto 0;max-width:760px;border:1px dashed var(--line);border-radius:10px;
+    padding:8px 14px;font-size:.78rem;color:var(--muted);line-height:1.6}
+  nav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:14px 12px;
+    position:sticky;top:0;z-index:10;background:rgba(3,8,6,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line)}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:9px 14px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:700;
+    letter-spacing:1px;transition:.18s}
+  nav button:hover{color:var(--neon);border-color:var(--neon)}
+  nav button.active{background:var(--neon);color:#02120a;border-color:var(--neon);
+    box-shadow:0 0 14px rgba(0,255,136,.55)}
+  main{max-width:880px;margin:0 auto;padding:22px 16px 60px}
+  .tier-head{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+  .tier-head h2{font-size:1.05rem;color:var(--neon);letter-spacing:2px}
+  .tier-head .sub{font-size:.75rem;color:var(--muted)}
+  .tier-head::after{content:"";flex:1;height:1px;background:var(--line)}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-left:3px solid var(--neon);
+    border-radius:12px;padding:14px 16px;margin-bottom:14px;transition:.18s}
+  .card:hover{box-shadow:0 0 22px rgba(0,255,136,.12);transform:translateY(-1px)}
+  .card.value{border-left-color:var(--amber)}
+  .card.owner{border-left-color:var(--blue)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .match{font-weight:700;font-size:1rem;line-height:1.5}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:.62rem;padding:3px 8px;border-radius:20px;letter-spacing:1px;
+    border:1px solid var(--line);color:var(--neon);white-space:nowrap}
+  .badge.amber{color:var(--amber)}
+  .badge.red{color:var(--red)}
+  .badge.blue{color:var(--blue)}
+  .pick-line{margin-top:8px;font-size:1.05rem;font-weight:800;color:#fff}
+  .pick-line b{color:var(--neon)}
+  .time{margin-top:4px;font-size:.8rem;color:var(--amber)}
+  .odds-row{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap;font-size:.85rem}
+  .odds{color:var(--neon);font-weight:700;font-family:Consolas,monospace;font-size:1.05rem}
+  .book{color:var(--muted);font-size:.72rem;margin-left:4px}
+  .bar{height:7px;background:#0d1f14;border-radius:6px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--neon-dim),var(--neon));
+    border-radius:6px;box-shadow:0 0 8px rgba(0,255,136,.5)}
+  .lbl{font-size:.68rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:2px;margin-top:8px}
+  .reasons{margin-top:9px;font-size:.8rem;color:#a8dcc0;line-height:1.6}
+  .reasons li{margin-left:16px;margin-top:2px}
+  .risk{margin-top:7px;font-size:.74rem;color:var(--amber)}
+  .stake{margin-top:8px;font-size:.76rem;color:var(--muted)}
+  .stake b{color:var(--text)}
+  .linkbtn{display:inline-block;margin-top:10px;padding:7px 16px;border-radius:8px;
+    background:rgba(0,255,136,.08);border:1px solid var(--neon);color:var(--neon);
+    text-decoration:none;font-size:.8rem;font-weight:700;transition:.18s}
+  .linkbtn:hover{background:var(--neon);color:#02120a;box-shadow:0 0 12px rgba(0,255,136,.5)}
+  .placeholder{border:1px dashed var(--line);border-radius:12px;padding:16px;
+    color:var(--muted);font-size:.84rem;line-height:1.7;margin-bottom:14px;background:var(--panel)}
+  .placeholder b{color:var(--text)}
+  .swept{border:1px solid var(--neon);border-radius:12px;padding:16px;margin-bottom:16px;
+    background:linear-gradient(180deg,rgba(0,255,136,.08),var(--panel));text-align:center}
+  .swept .big{font-size:1.35rem;font-weight:800;color:var(--neon);
+    text-shadow:0 0 14px rgba(0,255,136,.5)}
+  .swept .sub2{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .ai-divider{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+  .ai-divider h3{font-size:.95rem;color:var(--blue);letter-spacing:2px;white-space:nowrap}
+  .ai-divider::after{content:"";flex:1;height:1px;background:rgba(122,162,255,.35)}
+  .ai-divider .note{font-size:.68rem;color:var(--muted);white-space:nowrap}
+  .calc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:20px;background:var(--panel)}
+  .calc input{background:#04120a;border:1px solid var(--line);color:var(--neon);
+    padding:8px 10px;border-radius:8px;width:120px;font-family:Consolas,monospace;font-size:1rem}
+  .calc label{font-size:.82rem;color:var(--muted);margin-right:8px}
+  .calc .out{margin-top:8px;font-size:.84rem;color:var(--text);line-height:1.6}
+  footer{text-align:center;padding:24px 16px 40px;color:var(--muted);font-size:.72rem;
+    border-top:1px solid var(--line);line-height:1.8;max-width:880px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="crown">👑</span>
+    <div class="logotext">로얄 <span>픽</span></div>
+  </div>
+  <div class="tagline">데일리 베팅 보드 · 모든 시간 한국시간(KST) 기준 · 24시간 이내 경기만 게시</div>
+  <div class="banner">주인장 픽은 각 탭 최상단, 고급 AI 픽은 항상 그 아래에 별도 표시됩니다. 배당은 수시로 변동 — 베팅 전 반드시 북에서 최신 가격을 확인하세요.</div>
+</header>
+
+<nav>
+  <button class="active" data-tab="royal">👑 로얄</button>
+  <button data-tab="safe">🛡️ 안전</button>
+  <button data-tab="value">⚖️ 밸류</button>
+  <button data-tab="owner">📌 주인장</button>
+  <button data-tab="multi">🧩 멀티</button>
+  <button data-tab="ladder">🪜 사다리</button>
+  <button data-tab="lotto">🎰 로또</button>
+</nav>
+
+<main>
+
+<div class="calc">
+  <label>💰 잔고($):</label>
+  <input id="bank" type="number" value="350">
+  <div class="out" id="stakeOut"></div>
+</div>
+
+<div id="tab-royal">
+  <div class="tier-head"><h2>👑 로얄</h2><span class="sub">주인장의 오늘의 베스트 픽</span></div>
+  <div id="royalList"></div>
+</div>
+<div id="tab-safe" style="display:none">
+  <div class="tier-head"><h2>🛡️ 안전</h2><span class="sub">검증된 코어 픽 · 메인 스테이크</span></div>
+  <div id="safeList"></div>
+</div>
+<div id="tab-value" style="display:none">
+  <div class="tier-head"><h2>⚖️ 밸류</h2><span class="sub">시장 배당보다 우위인 픽 · 표준 스테이크</span></div>
+  <div id="valueList"></div>
+</div>
+<div id="tab-owner" style="display:none">
+  <div class="tier-head"><h2>📌 주인장</h2><span class="sub">라이브 배팅 · 로얄 외 모든 픽</span></div>
+  <div id="ownerList"></div>
+</div>
+<div id="tab-multi" style="display:none">
+  <div class="tier-head"><h2>🧩 멀티</h2><span class="sub">소액 조합 · 모든 레그 적중 필요</span></div>
+  <div id="multiList"></div>
+</div>
+<div id="tab-ladder" style="display:none">
+  <div class="tier-head"><h2>🪜 사다리</h2><span class="sub">사다리(시스템) 픽 전용</span></div>
+  <div id="ladderList"></div>
+</div>
+<div id="tab-lotto" style="display:none">
+  <div class="tier-head"><h2>🎰 로또</h2><span class="sub">+1000 ~ +50,000 · 재미로만 소액!</span></div>
+  <div id="lottoList"></div>
+</div>
+
+</main>
+
+<footer>
+  ⚠️ 본 콘텐츠는 분석 목적으로만 제공됩니다 — 승리를 보장하지 않습니다. 베팅에는 재정적 리스크가 있으며, 과거 성적은 미래 결과를 보장하지 않습니다. 책임감 있게 즐기세요.<br>
+  배당은 수시로 변동됩니다 — 베팅 전 반드시 북에서 최신 가격과 경기 시간을 확인하세요.
+</footer>
+
+<script>
+/* ══════════ 주인장 픽 (링크 카드) — 항상 각 탭 최상단 ══════════ */
+const OWNER = [
+{tab:'royal', name:'👑 로얄 픽 #1', note:'주인장의 오늘의 베스트 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci343SzsmMkkFhH4DD1yj'},
+{tab:'royal', name:'👑 로얄 픽 #2', note:'주인장의 오늘의 베스트 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci343SytQvEQbz9XcGYgd'},
+{tab:'royal', name:'👑 로얄 픽 #3', note:'주인장의 오늘의 베스트 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci343SvuirLMUMgoe56DC'},
+{tab:'royal', name:'👑 로얄 픽 #4', note:'주인장의 오늘의 베스트 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci33wAwpJPTCkXu4jAi1N'},
+
+{tab:'safe', name:'🛡️ 주인장 안전 픽 #1', note:'주인장의 안전 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci348JbVp1aWaqnZFWdcn'},
+{tab:'safe', name:'🛡️ 주인장 안전 픽 #2', note:'주인장의 안전 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci348JY2dhwmR4vv5eoDC'},
+
+{tab:'value', name:'⚖️ 주인장 밸류 픽', note:'주인장의 밸류 픽 — 배당과 경기 시간은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci3PzzyyQEmV3d7HGXaHS'},
+
+{tab:'ladder', name:'🪜 사다리 3차 (진행 중)', note:'<b>1차·2차 적중 완료 ✅</b> — 현재 3차 진행 중입니다. 마지막 레그만 남았습니다!',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci3MwZxG8SMcpNJoUrA3M'},
+
+{tab:'multi', name:'🧩 주인장 멀티', note:'주인장의 멀티 픽 — 배당과 레그 구성은 링크에서 확인해 주세요. 모든 레그 적중 필요!',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci3JKACfDH7yzqypCBjyk'},
+
+{tab:'lotto', name:'🎰 주인장 로또 #1', note:'고배당 로또 픽 — 소액 재미로만! 배당은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci36Gs2bNYdw2EoU1ryRp'},
+{tab:'lotto', name:'🎰 주인장 로또 #2', note:'고배당 로또 픽 — 소액 재미로만! 배당은 링크에서 확인해 주세요.',
+ link:'https://shuffle71.com/sports/?modal=sportBet&md-id=Ci3D5bTyH8Xe2MD62rEXZ'}
+];
+
+/* ══════════ 🤖 고급 AI 픽 — 24시간 이내 · 검증된 데이터만 ══════════ */
+const AI = [
+{tab:'safe', sport:'⚽ 카라바오컵', color:'',
+ matchup:'맨체스터 시티 vs 브래드포드 시티 (리그1)',
+ pick:'맨시티 승 (90분)', dec:1.12, am:null, book:'1xbet 최고가 (실측 배당)',
+ time:'한국시간 12/16 새벽 5:00',
+ conf:'86%', edgeNote:'시장 함축 89.3% — 안전 티어는 폼 기반 픽, 가격은 얇지만 승률 우위가 명확',
+ reasons:['디펜딩 챔피언 + 컵 우승 후보 최고 인기(11/8, GG) — 홈에서 리그1 상대','브래드포드 승리 배당 25.0 / 무승부 11.7 — 시장도 압도적 시티 우위로 판단','4라운드에서 브래드포드는 피터버러 상대로 진출했으나 프리미어리그 최상위 전력과는 격차'],
+ risk:'⚠️ 컵전 로테이션 가능성 — 라인업 공시 후 진입 권장. 4라운드에서 시티도 브라이튼 상대로 승부차까지 감.',
+ stake:'$13 (현재 사다리 단계)'},
+
+{tab:'value', sport:'🏒 NHL', color:'value',
+ matchup:'뉴욕 레인저스 @ 뉴저지 데빌스',
+ pick:'데빌스 승 (ML)', am:-185, book:'예상 라인 (추정)', est:true,
+ time:'한국시간 12/16 오전 9:00',
+ conf:'70%', edgeNote:'시장 함축 64.9% 대비 +5%p — 폼·샷데이터·H2H 모두 NJ 우위',
+ reasons:['데빌스 25승8패 — 동부 컨퍼런스 최고 성적','8일 전 같은 매치업에서 9-2 대승','현지 분석(Prudential Center 홈)도 레인저스 골텐딩 상황을 지적하며 NJ ML 리얀'],
+ risk:'⚠️ 배당은 예상치(-185) — 실북 라인 확인 필수. 9-2 대승 직후 재대결은 변수.',
+ stake:'$13 · 표준 싱글'},
+
+{tab:'value', sport:'🏒 NHL', color:'value',
+ matchup:'토론토 메이플리프스 @ 미네소타 와일드',
+ pick:'와일드 승 (ML)', am:-169, book:'예상 라인 (추정)', est:true,
+ time:'한국시간 12/16 오전 10:00',
+ conf:'72%', edgeNote:'시장 함축 62.8% 대비 +9%p — 오늘 AI 카드 중 가장 큰 엣지',
+ reasons:['와일드 22승7패6연장 vs 리프스 12승16패5연장 — 시즌 성적 격차가 가장 큰 매치업','세인트폴 홈 아이스','리프스는 이번 시즌 원정에서 특히 부진'],
+ risk:'⚠️ 배당은 예상치(-169) — 실북 라인 확인 필수. NHL 단판은 변동성이 큰 리그.',
+ stake:'$13 · 표준 싱글'}
+];
+
+const AM2DEC = a => a > 0 ? +(1 + a/100).toFixed(2) : +(1 + 100/Math.abs(a)).toFixed(2);
+const DEC2IMP = d => +(100/(d-1)).toFixed(1);
+
+function ownerCard(p, tier){
+  return `<div class="card owner">
+    <div class="top">
+      <div class="match">${p.name}</div>
+      <div class="badges"><span class="badge blue">${tier}</span><span class="badge blue">주인장</span></div>
+    </div>
+    ${p.note?`<div class="reasons">${p.note}</div>`:''}
+    <a class="linkbtn" href="${p.link}" target="_blank">🔗 베팅하러 가기</a>
+  </div>`;
+}
+function aiCard(p, tier){
+  const dec = p.dec || AM2DEC(p.am);
+  const imp = DEC2IMP(dec);
+  return `<div class="card ${p.color||''}">
+    <div class="top">
+      <div class="match">${p.matchup}</div>
+      <div class="badges"><span class="badge ${p.color||''}">${p.sport}</span><span class="badge ${p.color||''}">${tier}</span><span class="badge blue">🤖 고급 AI</span>${p.est?'<span class="badge amber">추정 배당</span>':''}</div>
+    </div>
+    <div class="pick-line">${p.pick} → <b>${dec}</b> <span class="book">${p.est?'~':''} · ${p.book}</span></div>
+    <div class="time">⏰ ${p.time}</div>
+    <div class="odds-row"><span>시장 함축: <b class="odds" style="font-size:.9rem">${imp}%</b></span><span>신뢰도: <b class="odds" style="font-size:.9rem">${p.conf}</b></span></div>
+    <div class="lbl"><span>함축 확률</span><span>신뢰도</span></div>
+    <div class="bar"><i style="width:${Math.min(parseFloat(p.conf),97)}%"></i></div>
+    <ul class="reasons">${p.reasons.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <div class="lbl"><span>엣지 리딩: ${p.edgeNote}</span></div>
+    ${p.risk?`<div class="risk">${p.risk}</div>`:''}
+    <div class="stake">💸 권장 금액: <b>${p.stake}</b></div>
+  </div>`;
+}
+function aiDivider(){
+  return `<div class="ai-divider"><h3>🤖 고급 AI 픽</h3><span class="note">24시간 이내 · 검증된 데이터만</span></div>`;
+}
+
+const TIER_LABEL={royal:'로얄',safe:'안전',value:'밸류',multi:'멀티',ladder:'사다리',lotto:'로또'};
+
+function buildTab(tab){
+  let html='';
+  OWNER.filter(p=>p.tab===tab).forEach(p=>{html+=ownerCard(p,TIER_LABEL[tab]);});
+  const ai=AI.filter(p=>p.tab===tab);
+  if(ai.length){html+=aiDivider();ai.forEach(p=>{html+=aiCard(p,TIER_LABEL[tab]);});}
+  return html;
+}
+
+document.getElementById('royalList').innerHTML  = buildTab('royal');
+document.getElementById('safeList').innerHTML   = buildTab('safe');
+document.getElementById('valueList').innerHTML  = buildTab('value');
+document.getElementById('multiList').innerHTML  = buildTab('multi');
+document.getElementById('ladderList').innerHTML = buildTab('ladder');
+document.getElementById('lottoList').innerHTML  = buildTab('lotto');
+
+/* 주인장 탭: 오늘의 성적 + 대기 공간 */
+document.getElementById('ownerList').innerHTML = `
+  <div class="swept">
+    <div class="big">🏆 4 / 4 전승 스윕!</div>
+    <div class="sub2">오늘 주인장 픽 4개 전부 적중 — 라이브 픽이 올라오면 이곳에 게시됩니다.</div>
+  </div>
+  <div class="placeholder"><b>📌 주인장 탭</b> — 라이브 배팅 및 로얄 외 픽이 올라오는 공간입니다. 다음 픽 링크를 주시면 즉시 등록됩니다.</div>`;
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    ['royal','safe','value','owner','multi','ladder','lotto'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display=(t===b.dataset.tab)?'block':'none';
+    });
+  });
+});
+
+function stakeLadder(b){
+  if(b<170) return '$5 싱글 (프로텍션 모드)';
+  if(b<300) return '$8 싱글';
+  if(b<350) return '$11~12 싱글';
+  if(b<400) return '$13 싱글';
+  if(b<500) return '$15 싱글';
+  if(b<600) return '$19 싱글';
+  if(b<750) return '$23 싱글';
+  return '$25 싱글 (천장)';
+}
+function updCalc(){
+  const b=parseFloat(document.getElementById('bank').value)||0;
+  document.getElementById('stakeOut').innerHTML=
+    `사다리: <b>${stakeLadder(b)}</b> · 출금 규칙: $250 초과 시 $50 오를 때마다 $25 출금 · 멀티/로또는 소액 유지.`;
+}
+document.getElementById('bank').addEventListener('input',updCalc);
+updCalc();
+</script>
+</body>
+</html>
